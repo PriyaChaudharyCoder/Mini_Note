@@ -10,7 +10,8 @@ const MONGO_URI = process.env.MONGO_URI;
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static('public')); // Frontend folder
+const path = require('path');
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Database Connection
 mongoose.connect(MONGO_URI)
@@ -24,9 +25,9 @@ const noteRoutes = require('./routes/notes');
 app.use('/api/auth', authRoutes);
 app.use('/api/notes', noteRoutes);
 
-// Base route test
+// Explicitly serve index.html for the base route
 app.get('/', (req, res) => {
-    res.send('Mini Note API is running...');
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Start Server
