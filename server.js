@@ -13,10 +13,22 @@ app.use(express.json());
 const path = require('path');
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Database Connection
-mongoose.connect(MONGO_URI)
-    .then(() => console.log('✅ MongoDB connected successfully!'))
-    .catch((err) => console.error('❌ MongoDB connection error:', err));
+// Database Connection (Serverless Ready)
+const connectDB = async () => {
+    if (mongoose.connection.readyState >= 1) return; // Already connected
+    try {
+        await mongoose.connect(MONGO_URI);
+        console.log('✅ MongoDB connected successfully!');
+    } catch (err) {
+        console.error('❌ MongoDB connection error:', err);
+    }
+};
+
+// Middleware to ensure DB is connected before any API request
+app.use(async (req, res, next) => {
+    await connectDB();
+    next();
+});
 
 // Routes Configuration
 const authRoutes = require('./routes/auth');
